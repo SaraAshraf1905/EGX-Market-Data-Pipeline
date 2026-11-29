@@ -42,5 +42,3 @@ Do not rename files or columns, or Refresh will break.
 
 On another machine, change the `ExportsFolder` parameter (**Transform data → Edit parameters**) to that machine's path.
 Scheduled refresh in the Power BI Service would need a gateway and a Pro licence and is not used in this project.
-
-Optional: save the report as `powerbi/EGX_Dashboard.pbix` and add screenshots to `docs/images/`.
