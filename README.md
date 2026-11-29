@@ -1,26 +1,124 @@
 # EGX Market Data Pipeline
 
-Protecting Egyptian savings: EGX stocks and the EGX30 index, with gold, silver and USD/EGP planned.
-Python → Kafka → MongoDB (bronze) → PySpark (silver) → SQL Server star schema (gold) → dbt metrics → Power BI, orchestrated by Airflow.
+An automated data pipeline and dashboard that answers one question for Egyptian savers:
+**did savings in EGX stocks keep their value compared with other assets?**
 
-## Folders
-| Folder | Purpose |
+The pipeline collects daily prices of Egyptian Exchange (EGX) stocks and the EGX30 index from Yahoo Finance and
+historical files, cleans them, stores them in a SQL Server star schema, computes financial metrics with dbt, and feeds a
+Power BI dashboard. Apache Airflow runs the whole chain from one trigger.
+
+![Architecture](docs/architecture.jpeg)
+
+## Highlights
+- **Two ingestion lanes, one dataset:** historical files and live Yahoo candles meet in one star schema.
+- **Streaming ingestion:** Python producer → Kafka (KRaft) → idempotent MongoDB writer with a dead-letter collection.
+- **Medallion layers:** bronze (raw, MongoDB and files) → silver (PySpark, typed and quality-flagged) → gold (SQL Server star schema).
+- **Safe re-runs:** loads use `MERGE` on `(symbol_key, date_key, source_key)`, so running the pipeline twice never duplicates data.
+- **Metrics as code:** dbt models for daily return, rebased price, volatility, drawdown and monthly return, with data tests.
+- **One-click orchestration:** an Airflow DAG with 8 tasks, running in Docker.
+
+## Architecture
+| Layer | Technology | Content |
+|---|---|---|
+| Ingestion | Python, yfinance, Kafka (KRaft, topic `prod.yahoo.egx_prices.v1`) | Daily candles per symbol, key = symbol |
+| Bronze | MongoDB, raw files | `api_raw_responses`, `live_prices`, `live_prices_dead_letter`; historical CSV/XLS |
+| Silver | PySpark | Cleaned, typed Parquet; data-quality flags (`dq_flags`) |
+| Gold | SQL Server `EGX_Warehouse` | `dim_date`, `dim_symbol`, `dim_exchange`, `dim_source`, `fact_daily_price`, `fact_dividend_snapshot` |
+| Metrics | dbt (`dbt-sqlserver`) | Schema `metrics`: `metric_*` models |
+| Orchestration | Apache Airflow 2.10 (Docker) | DAG `daily_egx_ingest_and_metrics` |
+| Reporting | Power BI | Reads the exported metric CSVs |
+
+### DAG `daily_egx_ingest_and_metrics`
+`check_services → extract_api_prices → consume_to_mongo → spark_clean → merge_to_gold → run_dbt_models → test_dbt_models → export_metrics_csv`
+
+| # | Task | What it does |
+|---|---|---|
+| 1 | `check_services` | Checks that Kafka, MongoDB and SQL Server are reachable |
+| 2 | `extract_api_prices` | Producer publishes the latest daily candles to Kafka |
+| 3 | `consume_to_mongo` | Consumer stores them in MongoDB (idempotent upsert) |
+| 4 | `spark_clean` | PySpark cleans Mongo data into silver Parquet |
+| 5 | `merge_to_gold` | MERGE into the gold star schema, logged in `ops.pipeline_runs` |
+| 6 | `run_dbt_models` | Builds the metric views |
+| 7 | `test_dbt_models` | Runs the dbt data tests |
+| 8 | `export_metrics_csv` | Writes the CSV files that Power BI reads |
+
+## Data model
+Star schema with one fact table at the grain *one row per symbol, per trading day, per source*.
+See [`docs/gold_data_dictionary.md`](docs/gold_data_dictionary.md) and the diagrams in
+[`docs/architecture_diagrams/`](docs/architecture_diagrams/).
+
+## Metrics
+| Metric | Meaning |
 |---|---|
-| `kafka-live-ingestion/` | Kafka broker (Docker), producer (Yahoo → Kafka), consumer (Kafka → Mongo) |
-| `src/ingestion/` | Batch API extractor and Mongo helper |
-| `src/transformation/transform.py` | Spark: Mongo (API + Kafka docs) → silver parquet |
-| `src/incremental_Load/load_merged.py` | silver → `gold.fact_daily_price` (MERGE, idempotent) |
-| `sql/` | DDL (`ddl/`) and ELT (`elt/`) scripts for `EGX_Warehouse` |
-| `dbt-transformations/` | dbt metrics (daily return, drawdown, volatility, rebased 100…) |
-| `src/export/` | Writes metrics CSVs for Power BI |
-| `dags/` | Reserved for the Airflow DAG (not built yet) |
-| `docs/` | Architecture and runbooks |
+| `metric_daily_return` | Day-to-day % change of the adjusted close |
+| `metric_rebased_100` / `metric_compare_rebased` | Prices rebased to 100 (own start date / one common start date) |
+| `metric_volatility_30d` | Annualised standard deviation of daily returns |
+| `metric_drawdown` | Distance below the running peak |
+| `metric_monthly_return` | Month-end to month-end return |
 
-## Run it (manually, on Windows)
-1. `copy .env.example .env` and fill in the passwords (never commit `.env`).
-2. Kafka + Mongo: see `kafka-live-ingestion/README.md` (producer and consumer).
-3. Spark clean: `python src/transformation/Transform.py`
-4. Load gold: `python src/Incremental_Load/load_merged.py`
-5. Metrics: `cd dbt-transformations`, then `dbt run` and `dbt test`.
-6. Power BI CSVs: `python src/export/export_metrics_csv.py` (writes to `exports/`), then Refresh in Power BI.
+Full list: [`docs/metrics_data_dictionary.md`](docs/metrics_data_dictionary.md).
 
+## Dashboard
+The Power BI report reads the metric CSVs written by Airflow into `exports/`.
+Setup and refresh steps: [`powerbi/README.md`](powerbi/README.md).
+
+
+## Quick start (Docker + Windows)
+Requirements: Docker Desktop (4 GB+ memory), SQL Server with TCP/IP on port 1433, MongoDB, Python 3.11+.
+
+1. **Database:** run `sql/ddl/create_schema_and_tables.sql` in SSMS, then load the historical data (see `notebooks/` and `sql/elt/`).
+2. **Logins:** create the SQL logins in [`docs/airflow_runbook.md`](docs/airflow_runbook.md).
+3. **Config:** `copy .env.example .env` and fill in the passwords. `copy dbt-transformations\profiles.yml.example dbt-transformations\profiles.yml`.
+4. **Kafka:** `cd kafka-live-ingestion` then `docker compose up -d`.
+5. **Airflow:** from the repo root, `docker compose up -d --build`, then open http://localhost:8080 (`admin` / `admin`) and trigger `daily_egx_ingest_and_metrics`.
+6. **Power BI:** open the report and press **Refresh** after the DAG finishes.
+
+Running each step by hand and troubleshooting: [`docs/airflow_runbook.md`](docs/airflow_runbook.md) and [`kafka-live-ingestion/README.md`](kafka-live-ingestion/README.md).
+
+## Repository structure
+```
+.
+├── dags/                     Airflow DAG and task modules
+├── src/
+│   ├── ingestion/            batch API extractor, Mongo helpers
+│   ├── transformation/       transform.py (Spark: bronze -> silver)
+│   ├── incremental_load/     load_merged.py (silver -> gold MERGE)
+│   └── export/               export_metrics_csv.py (CSV for Power BI)
+├── kafka-live-ingestion/     Kafka broker, producer, consumer, docs
+├── dbt-transformations/      dbt project (models, tests, macros)
+├── sql/                      DDL and ELT scripts
+├── notebooks/                historical data cleaning (Spark, Colab)
+├── powerbi/                  dashboard guide
+├── docs/                     data dictionaries, diagrams, runbooks, conventions
+├── tests/                    pytest unit tests
+├── Dockerfile.gold, docker-compose.yml, requirements*.txt
+└── .github/                  PR and issue templates, CODEOWNERS
+```
+
+## Testing
+```
+pip install -r requirements-dev.txt
+python -m pytest
+```
+dbt data tests run inside the DAG (`test_dbt_models`) or with `dbt test` in `dbt-transformations/`.
+
+## Engineering conventions
+[`docs/naming_conventions.md`](docs/naming_conventions.md) · [`contributing.md`](contributing.md)
+
+## Known limitations
+- Gold, silver and USD/EGP are planned but not yet loaded: only `.CA` stocks and the EGX30 index flow through the pipeline.
+- Yahoo provides only daily candles for EGX stocks, and the latest day can lag by about a day.
+- The metric view `metric_savings_protection` (gold in EGP) stays off until gold and FX data are loaded.
+
+## Team
+| Name | Role |
+|---|---|
+| Sara Ashraf | Team lead |
+| Malak Tamer |           |
+| Saif Ramadan|           |
+| Malak Ahmed |           |
+| Salma Sherif|           |
+| Ziad Ragab  |           |
+
+## License
+MIT. See [`LICENSE`](LICENSE).
