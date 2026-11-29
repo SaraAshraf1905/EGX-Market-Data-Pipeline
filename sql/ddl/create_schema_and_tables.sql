@@ -110,7 +110,7 @@ CREATE TABLE gold.fact_daily_price (
     dq_flags          NVARCHAR(200) NOT NULL DEFAULT 'OK',
     fetched_at_utc    DATETIME2(0)  NULL,
     source_file       NVARCHAR(200) NULL,
-    mongo_doc_id      CHAR(24)      NULL, 
+    mongo_doc_id      NVARCHAR(100) NULL, 
     run_id            BIGINT        NOT NULL REFERENCES ops.pipeline_runs(run_id),
     loaded_at         DATETIME2(0)  NOT NULL DEFAULT SYSDATETIME(),
     CONSTRAINT PK_fact_daily_price PRIMARY KEY (symbol_key, date_key, source_key)

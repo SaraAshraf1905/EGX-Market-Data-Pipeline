@@ -8,7 +8,8 @@ __pycache__/
 venv/
 # data and outputs (too big / regenerated)
 data/
-exports/
+exports/*
+!exports/.gitkeep
 logs/
 # dbt
 dbt-transformations/target/

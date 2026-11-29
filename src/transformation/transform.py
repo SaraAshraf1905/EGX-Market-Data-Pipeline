@@ -9,9 +9,9 @@ if os.name == "nt":  # Windows only; inside Docker (Linux) these are not needed
 
 
 import json
-from datetime import datetime
 from bson import json_util
 from pymongo import MongoClient
+from live_adapter import kafka_to_legacy  # same folder as this script
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import (
     col, regexp_replace, explode, to_date, date_format, lit, when,
@@ -27,27 +27,6 @@ COLL_NAME = os.getenv("API_MONGO_COLLECTION", "api_raw_responses")
 # Live candles written by the Kafka consumer (kafka-live-ingestion)
 KAFKA_DB = os.getenv("MONGO_DB", "market_raw")
 KAFKA_COLL = os.getenv("MONGO_COLLECTION", "live_prices")
-# Must equal the key in SOURCE_CONFIG of load_merged.py, so live data uses the SAME source_key
-LIVE_SOURCE_NAME = "yahoo_finance_live_batch"
-
-
-def kafka_to_legacy(k):
-    """Convert one Kafka/Mongo candle into the shape of an api_raw_responses document,
-    so the rest of this script handles both sources the same way."""
-    # Trading date = first 10 chars of bar_time (market-timezone date), NOT the UTC date.
-    trade_date = str(k.get("bar_time") or k["bar_time_utc"])[:10]
-    fetched = datetime.fromisoformat(str(k["fetched_at_utc"]).replace("Z", "+00:00"))
-    return {
-        "_id": k["_id"],
-        "source": LIVE_SOURCE_NAME,
-        "symbol": k["symbol"],
-        "ingested_at": fetched,
-        "airflow_run_id": "kafka_live",
-        "raw_payload": [{
-            "Date": trade_date, "Open": k.get("open"), "High": k.get("high"),
-            "Low": k.get("low"), "Close": k.get("close"), "Volume": k.get("volume"),
-        }],
-    }
 
 
 

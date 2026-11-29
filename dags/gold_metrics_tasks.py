@@ -1,4 +1,4 @@
-﻿from airflow.operators.bash import BashOperator
+from airflow.operators.bash import BashOperator
 
 
 def create_merge_to_gold_task(dag):
@@ -7,7 +7,7 @@ def create_merge_to_gold_task(dag):
         task_id="merge_to_gold",
         bash_command=(
             "python /opt/airflow/project/"
-            "src/incremental_Load/load_merged.py"
+            "src/incremental_load/load_merged.py"
         ),
         dag=dag,
     )
