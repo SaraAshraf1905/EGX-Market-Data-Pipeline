@@ -1,0 +1,4 @@
+history_class,symbols,price_rows
+Full history (250+ days),35,100920
+Short history (3-249 days),1,30
+Snapshot only (1-2 days),166,168

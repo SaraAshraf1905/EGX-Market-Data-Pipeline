@@ -1,0 +1,36 @@
+symbol,company_name,asset_class,first_date,last_date,history_rows,history_years
+ABUK,Abou Kir Fertilizers & Chemical Industries Co.,Equities,2005-02-21,2026-12-03,3249,21.8
+ADIB,Abu Dhabi Islamic Bank-Egypt,Equities,2005-01-03,2026-12-03,3710,21.9
+ALCN,Alexandria Containers & Goods,Equities,2005-01-04,2026-12-03,3216,21.9
+AMOC,Alexandria Mineral Oils Co.,Equities,2005-09-29,2026-12-03,3648,21.2
+BTFH,Beltone Holding,Equities,2011-01-06,2026-12-03,2505,15.9
+CCAP,QALA For Financial Investments,Equities,2009-12-07,2026-12-03,2989,17
+CIEB,Credit Agricole Egypt,Equities,2005-01-06,2026-12-03,3419,21.9
+CLHO,Cleopatra Hospital Company,Equities,2016-11-15,2026-12-03,1842,10
+COMI,Commercial International Bank - Egypt (CIB) S.A.E.,Equities,2005-01-03,2026-12-03,3700,21.9
+EAST,Eastern Company,Equities,2005-01-03,2026-12-03,3337,21.9
+EFID,Edita Food Industries SAE,Equities,2015-04-02,2026-12-03,1725,11.7
+EFIH,e-finance for Digital and Financial Investments S.A.E.,Equities,2021-10-25,2026-12-03,978,5.1
+EGAL,Egypt Aluminum,Equities,2005-01-04,2026-12-03,3166,21.9
+EGX30,EGX30 Index,Indices,2008-11-27,2026-10-07,4303,17.9
+EMFD,Emaar Misr for Development SAE,Equities,2015-07-05,2026-12-03,2100,11.4
+ETEL,Telecom Egypt,Equities,2005-12-14,2026-12-03,3760,21
+FWRY,Fawry For Banking Technology And Electronic Payment,Equities,2019-08-15,2026-12-03,1337,7.3
+HDBK,Housing & Development Bank,Equities,2005-01-06,2026-12-03,3444,21.9
+HRHO,EFG Holding S.A.E.,Equities,2005-01-06,2026-12-03,3708,21.9
+ISPH,Ibnsina Pharma,Equities,2017-12-12,2026-12-03,1654,9
+JUFO,Juhayna Food Industries,Equities,2010-06-09,2026-12-03,2721,16.5
+MFPC,Misr Fertilizers Production Company MOPCO,Equities,2016-09-07,2026-12-03,1693,10.2
+MICH,Misr Chemical Industries Ltd.,Equities,2005-01-03,2026-12-03,3648,21.9
+MTIE,MM Group for Industry & International Trade,Equities,2017-04-11,2026-12-03,1595,9.6
+OCDI,Six of October Development & Investment (SODIC),Equities,2005-01-04,2026-12-03,3560,21.9
+ORHD,Orascom Development Egypt (S.A.E),Equities,2007-12-31,2026-12-03,2191,18.9
+ORWE,Oriental Weavers Carpet,Equities,2005-01-03,2026-12-03,3758,21.9
+PHAR,Egyptian International Pharmaceutical Industries Co.,Equities,2005-01-03,2026-12-03,2982,21.9
+PHDC,Palm Hills Development Co.,Equities,2008-05-15,2026-12-03,3190,18.6
+RMDA,Tenth of Ramadan Pharmaceutical Industries & Diagnostic-Rameda,Equities,2019-12-11,2026-12-03,1337,7
+SCEM,Sinai Cement Co.,Equities,2005-01-03,2026-12-03,2950,21.9
+SKPC,Sidi Kerir Petrochemicals,Equities,2005-06-29,2026-12-03,3660,21.4
+SUGR,Delta Sugar,Equities,2005-01-06,2026-12-03,3294,21.9
+SWDY,El Sewedy Electric Company,Equities,2006-06-05,2026-12-03,3310,20.5
+TMGH,Talaat Moustafa Group Holding,Equities,2007-11-29,2026-12-03,3241,19
