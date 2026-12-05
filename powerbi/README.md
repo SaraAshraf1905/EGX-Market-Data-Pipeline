@@ -44,6 +44,7 @@ Files in `exports/dashboard/`: `fact_prices.csv`, `fact_monthly.csv`, `dim_symbo
 3. Open `measures.dax`, copy **one** measure (starting at its name, for example `Symbols in Model = ...`) into the formula bar, press Enter.
 4. Repeat for all measures in the file. Format them: click a measure → **Measure tools → Format**: `Return...`, `Total Return`, `CAGR`, `Max Drawdown`, `Avg Volatility`, `Best Month`, `Worst Month`, `Monthly Return`, `Drawdown on Market Date`, `Vol on Market Date` as **Percentage**; `Rebased 100` and `Last Close` as decimal with 2 places.
 
+<<<<<<< HEAD
 ## Part D: Build the pages
 General pattern: click an empty area of the page, click a visual type in the **Visualizations** pane, then drag fields from the **Data** pane into the boxes (Axis, Values, ...). Use **Format your visual** (paint-roller icon) for titles and colours.
 
@@ -103,3 +104,7 @@ General pattern: click an empty area of the page, click a visual type in the **V
   last *market day*: days with a long data gap or an unusual market-wide move are flagged in `dim_date` and skipped.
 - Only symbols with 250+ price rows are in the model; the rest are listed in `excluded_symbols.csv`.
 - Scheduled refresh in the Power BI Service would need a gateway and a Pro licence, and is not used in this project.
+=======
+On another machine, change the `ExportsFolder` parameter (**Transform data → Edit parameters**) to that machine's path.
+Scheduled refresh in the Power BI Service would need a gateway and a Pro licence and is not used in this project.
+>>>>>>> 3bed50122132bda5f56f0a09c57ba9698c922af1
