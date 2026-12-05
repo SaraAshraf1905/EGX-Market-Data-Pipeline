@@ -1,0 +1,77 @@
+-- DAX measures for the EGX dashboard. Create them one by one in a table called "Measures"
+-- (Home -> Enter data -> name it Measures -> Load; then right-click it -> New measure).
+-- Table and column names match the files in exports/dashboard/.
+
+-- ================= Page 1: Market overview =================
+Symbols in Model = DISTINCTCOUNT(dim_symbols[symbol])
+
+Market Date =
+CALCULATE(MAX(dim_date[Date]), dim_date[is_market_day] = "Yes")
+
+Return on Market Date =
+VAR d = [Market Date]
+RETURN CALCULATE(AVERAGE(fact_prices[daily_return]), fact_prices[date] = d, fact_prices[valid_return] = "Yes")
+
+Avg Return Equities =
+VAR d = [Market Date]
+RETURN CALCULATE(AVERAGE(fact_prices[daily_return]), fact_prices[date] = d,
+                 fact_prices[valid_return] = "Yes", dim_symbols[asset_class] = "Equities")
+
+Advancers =
+VAR d = [Market Date]
+RETURN CALCULATE(DISTINCTCOUNT(fact_prices[symbol]), fact_prices[date] = d, fact_prices[valid_return] = "Yes",
+                 fact_prices[daily_return] > 0, dim_symbols[asset_class] = "Equities")
+
+Decliners =
+VAR d = [Market Date]
+RETURN CALCULATE(DISTINCTCOUNT(fact_prices[symbol]), fact_prices[date] = d, fact_prices[valid_return] = "Yes",
+                 fact_prices[daily_return] < 0, dim_symbols[asset_class] = "Equities")
+
+Last Close =
+VAR d = [Market Date]
+RETURN CALCULATE(MAX(fact_prices[close]), fact_prices[date] = d)
+
+Drawdown on Market Date =
+VAR d = [Market Date]
+RETURN CALCULATE(MAX(fact_prices[drawdown]), fact_prices[date] = d)
+
+Vol on Market Date =
+VAR d = [Market Date]
+RETURN CALCULATE(MAX(fact_prices[volatility_30d]), fact_prices[date] = d)
+
+Close Price = MAX(fact_prices[close])
+
+-- ================= Page 2: Stock explorer (also used on pages 3 and 4) =================
+Total Return =
+VAR lastDate = MAX(fact_prices[date])
+VAR firstDate = MIN(fact_prices[date])
+RETURN DIVIDE(CALCULATE(MAX(fact_prices[close]), fact_prices[date] = lastDate),
+              CALCULATE(MAX(fact_prices[close]), fact_prices[date] = firstDate)) - 1
+
+Max Drawdown = MIN(fact_prices[drawdown])
+
+Avg Volatility = AVERAGE(fact_prices[volatility_30d])
+
+Best Month = MAX(fact_monthly[monthly_return])
+
+Worst Month = MIN(fact_monthly[monthly_return])
+
+Monthly Return = AVERAGE(fact_monthly[monthly_return])
+
+-- ================= Page 3: Compare stocks =================
+Rebased 100 =
+VAR firstDate = CALCULATE(MIN(fact_prices[date]), ALLSELECTED(dim_date))
+VAR basePrice = CALCULATE(MAX(fact_prices[close]), REMOVEFILTERS(dim_date), fact_prices[date] = firstDate)
+RETURN DIVIDE(MAX(fact_prices[close]), basePrice) * 100
+
+CAGR =
+VAR yrs = DATEDIFF(MIN(fact_prices[date]), MAX(fact_prices[date]), DAY) / 365.25
+RETURN IF(yrs > 0, POWER(1 + [Total Return], 1 / yrs) - 1)
+
+-- ================= Page 5: Data and definitions =================
+Symbols Left Out = COUNTROWS(excluded_symbols)
+
+Price Rows in Model = COUNTROWS(fact_prices)
+
+Avg Trading Days per Symbol =
+DIVIDE(COUNTROWS(fact_prices), DISTINCTCOUNT(fact_prices[symbol]))

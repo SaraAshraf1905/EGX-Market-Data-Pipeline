@@ -15,7 +15,7 @@ Power BI dashboard. Apache Airflow runs the whole chain from one trigger.
 - **Medallion layers:** bronze (raw, MongoDB and files) → silver (PySpark, typed and quality-flagged) → gold (SQL Server star schema).
 - **Safe re-runs:** loads use `MERGE` on `(symbol_key, date_key, source_key)`, so running the pipeline twice never duplicates data.
 - **Metrics as code:** dbt models for daily return, rebased price, volatility, drawdown and monthly return, with data tests.
-- **One-click orchestration:** an Airflow DAG with 8 tasks, running in Docker.
+- **One-click orchestration:** an Airflow DAG with 9 tasks, running in Docker.
 
 ## Architecture
 | Layer | Technology | Content |
@@ -26,10 +26,10 @@ Power BI dashboard. Apache Airflow runs the whole chain from one trigger.
 | Gold | SQL Server `EGX_Warehouse` | `dim_date`, `dim_symbol`, `dim_exchange`, `dim_source`, `fact_daily_price`, `fact_dividend_snapshot` |
 | Metrics | dbt (`dbt-sqlserver`) | Schema `metrics`: `metric_*` models |
 | Orchestration | Apache Airflow 2.10 (Docker) | DAG `daily_egx_ingest_and_metrics` |
-| Reporting | Power BI | Reads the exported metric CSVs |
+| Reporting | Power BI | Reads the prepared dashboard CSVs |
 
 ### DAG `daily_egx_ingest_and_metrics`
-`check_services → extract_api_prices → consume_to_mongo → spark_clean → merge_to_gold → run_dbt_models → test_dbt_models → export_metrics_csv`
+`check_services → extract_api_prices → consume_to_mongo → spark_clean → merge_to_gold → run_dbt_models → test_dbt_models → export_metrics_csv → prepare_dashboard_data`
 
 | # | Task | What it does |
 |---|---|---|
@@ -40,7 +40,8 @@ Power BI dashboard. Apache Airflow runs the whole chain from one trigger.
 | 5 | `merge_to_gold` | MERGE into the gold star schema, logged in `ops.pipeline_runs` |
 | 6 | `run_dbt_models` | Builds the metric views |
 | 7 | `test_dbt_models` | Runs the dbt data tests |
-| 8 | `export_metrics_csv` | Writes the CSV files that Power BI reads |
+| 8 | `export_metrics_csv` | Writes the metric tables as CSV files into `exports/` |
+| 9 | `prepare_dashboard_data` | Builds the 6 dashboard files in `exports/dashboard/` that Power BI reads |
 
 ## Data model
 Star schema with one fact table at the grain *one row per symbol, per trading day, per source*.
@@ -59,9 +60,13 @@ See [`docs/gold_data_dictionary.md`](docs/gold_data_dictionary.md) and the diagr
 Full list: [`docs/metrics_data_dictionary.md`](docs/metrics_data_dictionary.md).
 
 ## Dashboard
-The Power BI report reads the metric CSVs written by Airflow into `exports/`.
+The Power BI report reads the dashboard files that Airflow writes into `exports/dashboard/`. Five pages: market overview, stock explorer, compare stocks, risk and return, data and definitions (design previews in `powerbi/previews/`).
 Setup and refresh steps: [`powerbi/README.md`](powerbi/README.md).
 
+<!-- After adding your screenshots to docs/images/, uncomment these lines:
+![Dashboard overview](docs/images/dashboard_overview.png)
+![Airflow DAG](docs/images/airflow_dag_success.png)
+-->
 
 ## Quick start (Docker + Windows)
 Requirements: Docker Desktop (4 GB+ memory), SQL Server with TCP/IP on port 1433, MongoDB, Python 3.11+.
@@ -83,7 +88,7 @@ Running each step by hand and troubleshooting: [`docs/airflow_runbook.md`](docs/
 │   ├── ingestion/            batch API extractor, Mongo helpers
 │   ├── transformation/       transform.py (Spark: bronze -> silver)
 │   ├── incremental_load/     load_merged.py (silver -> gold MERGE)
-│   └── export/               export_metrics_csv.py (CSV for Power BI)
+│   └── export/               export_metrics_csv.py, prepare_dashboard_data.py (files for Power BI)
 ├── kafka-live-ingestion/     Kafka broker, producer, consumer, docs
 ├── dbt-transformations/      dbt project (models, tests, macros)
 ├── sql/                      DDL and ELT scripts
@@ -109,16 +114,16 @@ dbt data tests run inside the DAG (`test_dbt_models`) or with `dbt test` in `dbt
 - Gold, silver and USD/EGP are planned but not yet loaded: only `.CA` stocks and the EGX30 index flow through the pipeline.
 - Yahoo provides only daily candles for EGX stocks, and the latest day can lag by about a day.
 - The metric view `metric_savings_protection` (gold in EGP) stays off until gold and FX data are loaded.
+- The EGX30 index comes only from historical files; the live feed covers stocks, so its line ends earlier than the stocks.
 
 ## Team
 | Name | Role |
 |---|---|
 | Sara Ashraf | Team lead |
-| Malak Tamer |           |
-| Saif Ramadan|           |
-| Malak Ahmed |           |
-| Salma Sherif|           |
-| Ziad Ragab  |           |
+| Malak Tamer | Airflow gold and metrics tasks |
+| Saif Ramadan | Medallion folders and ELT scripts |
+
+<!-- Add the remaining team members to the table above. -->
 
 ## License
 MIT. See [`LICENSE`](LICENSE).

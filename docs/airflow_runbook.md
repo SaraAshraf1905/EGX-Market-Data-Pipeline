@@ -1,7 +1,7 @@
 # Airflow Runbook (Docker, Windows)
 
 DAG: `daily_egx_ingest_and_metrics`
-`check_services -> extract_api_prices -> consume_to_mongo -> spark_clean -> merge_to_gold -> run_dbt_models -> test_dbt_models -> export_metrics_csv`
+`check_services -> extract_api_prices -> consume_to_mongo -> spark_clean -> merge_to_gold -> run_dbt_models -> test_dbt_models -> export_metrics_csv -> prepare_dashboard_data`
 
 ## Start
 1. `copy .env.example .env` and fill in passwords. In `.env`, `DBT_SQL_USER/PASSWORD` and `SQL_USER/PASSWORD` must be real SQL logins.
@@ -31,4 +31,5 @@ GO
 | `spark_clean`: nothing to do | No unprocessed Mongo documents (the producer found no new data); not an error |
 | `merge_to_gold`: Login failed | Wrong `SQL_USER` / `SQL_PASSWORD` in `.env` |
 | `run_dbt_models`: profiles.yml not found | Step 2 above was skipped |
+| `prepare_dashboard_data` fails: file not found | `export_metrics_csv` did not run; check its log |
 | `test_dbt_models` fails | Data issue found by a dbt test (e.g. daily move over 100%); read the task log |
