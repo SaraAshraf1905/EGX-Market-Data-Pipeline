@@ -7,7 +7,6 @@
 | `2_logical_schema.png` | Logical model (dimensions and facts) |
 | `3_physical_schema.png` | SQL Server tables and types |
 | `4_full_erd.png` | Full entity-relationship diagram |
-| `all_schemas_and_erd.pdf` | All of the above in one PDF |
 
 Differences between the diagrams and the deployed database:
 - `fact_fx_rate` and `dim_currency_pair` are **planned**; they are not created yet (gold and USD/EGP are not loaded).
