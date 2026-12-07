@@ -85,6 +85,7 @@ spark = SparkSession.builder \
 fact = spark.read.parquet(SILVER_PATH)
 print("Silver rows:", fact.count())
 
+# Generate calendar attributes for each unique date to populate the Date Dimension.
 dates_df = fact.select("Date_Key", "Full_Date").distinct() \
     .withColumn("Year", year("Full_Date")) \
     .withColumn("Quarter", quarter("Full_Date")) \
@@ -100,6 +101,7 @@ dates_df = fact.select("Date_Key", "Full_Date").distinct() \
     .withColumn("Is_Market_Holiday", lit(False)) \
     .withColumn("Is_EGX_Trading_Day", when(col("Is_Weekend"), False).otherwise(True))
 
+# Collect distinct dimension values and fact records from Spark DataFrames for SQL Server loading.
 symbols_rows_spark = fact.select("Symbol_Natural").distinct().collect()
 source_rows_spark = fact.select("Source_Name").distinct().collect()
 dates_rows_spark = dates_df.collect()
@@ -110,6 +112,7 @@ conn = pyodbc.connect(CONN_STR)
 cur = conn.cursor()
 exit_code = 0
 
+# Create a pipeline execution record to track the current ETL run.
 run_id = cur.execute("""
     INSERT INTO ops.pipeline_runs (step_name, status, started_at)
     OUTPUT INSERTED.run_id
@@ -173,6 +176,7 @@ try:
     symbol_map = dict(cur.execute("SELECT symbol, symbol_key FROM gold.dim_symbol").fetchall())
     source_map = dict(cur.execute("SELECT source_code, source_key FROM gold.dim_source").fetchall())
 
+    # Prepare the Fact Table columns before mapping dimension keys and loading records.
     fact_cols = ["symbol_key", "date_key", "source_key", "open_price", "high_price", "low_price",
                  "close_price", "adj_close_price", "volume", "trade_value", "dividend_amount",
                  "stock_split_ratio", "capital_gains", "is_traded", "dq_flags", "fetched_at_utc",
