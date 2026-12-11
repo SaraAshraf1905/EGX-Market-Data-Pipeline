@@ -119,11 +119,16 @@ dbt data tests run inside the DAG (`test_dbt_models`) or with `dbt test` in `dbt
 ## Team
 | Name | Role |
 |---|---|
-| Sara Ashraf | Team lead |
-| Malak Tamer | Airflow gold and metrics tasks |
-| Saif Ramadan | Medallion folders and ELT scripts |
+| Sara Ashraf | lead - Data Ingestion & Pipeline Engineer|
+| Malak Tamer | Data Ingestion & Pipeline Engineer |
+| Saif Ramadan | Data Ingestion & Pipeline Engineer |
+| Malak Ahmed |  Data Ingestion & Pipeline Engineer |
+| Salma Sherif | Data Ingestion & Pipeline Engineer |
+| Ziad Ragab | Data Ingestion & Pipeline Engineer |
 
-<!-- Add the remaining team members to the table above. -->
+
+
+
 
 ## License
 MIT. See [`LICENSE`](LICENSE).
