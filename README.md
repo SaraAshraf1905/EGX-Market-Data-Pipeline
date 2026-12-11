@@ -7,7 +7,7 @@ The pipeline collects daily prices of Egyptian Exchange (EGX) stocks and the EGX
 historical files, cleans them, stores them in a SQL Server star schema, computes financial metrics with dbt, and feeds a
 Power BI dashboard. Apache Airflow runs the whole chain from one trigger.
 
-![Architecture](docs/architecture.png)
+![Architecture](docs/images/architecture.jpeg)
 
 ## Highlights
 - **Two ingestion lanes, one dataset:** historical files and live Yahoo candles meet in one star schema.
