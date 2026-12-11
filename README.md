@@ -119,7 +119,7 @@ dbt data tests run inside the DAG (`test_dbt_models`) or with `dbt test` in `dbt
 ## Team
 | Name | Role |
 |---|---|
-| Sara Ashraf | lead - Data Ingestion & Pipeline Engineer|
+| Sara Ashraf | **lead** - Data Ingestion & Pipeline Engineer|
 | Malak Tamer | Data Warehouse & Gold Layer Engineer |
 | Saif Ramadan | Data Warehouse & Cloud Engineer |
 | Malak Ahmed |  Incremental Loading & Cloud Integration Engineer |
