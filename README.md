@@ -9,7 +9,7 @@ Power BI dashboard. Apache Airflow runs the whole chain from one trigger.
 
 ![Architecture](docs/images/architecture.jpeg)
 
-A copy of the documentation is also available in [`docs/EGX_Market_Data_Pipeline_Documentation_v1.4.pdf`](docs/EGX_Market_Documentation.pdf).
+A copy of the documentation is also available in [`docs/EGX_Market_Documentation.pdf`](docs/EGX_Market_Documentation.pdf).
 
 **Where to find each required item in the documentation**
 
