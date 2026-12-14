@@ -9,15 +9,7 @@ Power BI dashboard. Apache Airflow runs the whole chain from one trigger.
 
 ![Architecture](docs/images/architecture.jpeg)
 
-## 📦 Deliverables
-
-| Deliverable | Contents | Link |
-|---|---|---|
-| **Project Documentation** | Project planning, stakeholder analysis, database design, UI/UX design, architecture, Fabric implementation | [Documentation (PDF)] docs/ |
-| **Source Code** | Kafka ingestion, PySpark, SQL Server warehouse, dbt, Airflow, Fabric notebooks | This repository |
-| **Presentation** | Presentation slides (PDF) and video demonstration of the running platform | [Presentation & Demo](PRESENTATION_FOLDER_LINK) |
-
-A copy of the documentation is also available in [`docs/EGX_Market_Data_Pipeline_Documentation_v1.4.pdf`](docs/EGX_Market_Data_Pipeline_Documentation_v1.4.pdf).
+A copy of the documentation is also available in [`docs/EGX_Market_Data_Pipeline_Documentation_v1.4.pdf`](docs/EGX_Market_Documentation.pdf).
 
 **Where to find each required item in the documentation**
 
