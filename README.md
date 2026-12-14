@@ -9,6 +9,25 @@ Power BI dashboard. Apache Airflow runs the whole chain from one trigger.
 
 ![Architecture](docs/images/architecture.jpeg)
 
+## 📦 Deliverables
+
+| Deliverable | Contents | Link |
+|---|---|---|
+| **Project Documentation** | Project planning, stakeholder analysis, database design, UI/UX design, architecture, Fabric implementation | [Documentation (PDF)] docs/ |
+| **Source Code** | Kafka ingestion, PySpark, SQL Server warehouse, dbt, Airflow, Fabric notebooks | This repository |
+| **Presentation** | Presentation slides (PDF) and video demonstration of the running platform | [Presentation & Demo](PRESENTATION_FOLDER_LINK) |
+
+A copy of the documentation is also available in [`docs/EGX_Market_Data_Pipeline_Documentation_v1.4.pdf`](docs/EGX_Market_Data_Pipeline_Documentation_v1.4.pdf).
+
+**Where to find each required item in the documentation**
+
+| Required item | Section |
+|---|---|
+| Project Planning | 19 |
+| Stakeholder Analysis | 20 |
+| Database Design | 8 and 18.8 |
+| UI/UX Design | 21 (built pages in 12.5 and 18.10) |
+
 ## Highlights
 - **Two ingestion lanes, one dataset:** historical files and live Yahoo candles meet in one star schema.
 - **Streaming ingestion:** Python producer → Kafka (KRaft) → idempotent MongoDB writer with a dead-letter collection.
